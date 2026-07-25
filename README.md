@@ -1,1 +1,2 @@
-# Sudoku-Spark-Eco-API
+Ahmad Riko Dyansyah
+Media Game Interaktif
