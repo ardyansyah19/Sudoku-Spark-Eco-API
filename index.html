@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sudoku Seru — Main &amp; Kumpulkan Poin!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="table-glow"></div>
+
+<div class="app">
+
+  <!-- ===== HEADER ===== -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-tile">9</span>
+      <div class="brand-text">
+        <h1>Sudoku Seru</h1>
+        <p>Asah otak, kumpulkan poin!</p>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat" title="Waktu bermain">
+        <span class="stat-icon">⏱</span>
+        <span class="stat-value" id="timer">00:00</span>
+      </div>
+      <div class="stat" title="Poin kamu">
+        <span class="stat-icon">★</span>
+        <span class="stat-value" id="score">0</span>
+      </div>
+      <div class="stat" id="streak-stat" title="Runtutan benar">
+        <span class="stat-icon flame">🔥</span>
+        <span class="stat-value" id="streak">0</span>
+      </div>
+      <div class="stat" title="Kesalahan">
+        <span class="stat-icon">✕</span>
+        <span class="stat-value"><span id="mistakes">0</span>/<span id="max-mistakes">3</span></span>
+      </div>
+    </div>
+
+    <button class="icon-btn" id="sound-toggle" title="Suara">🔊</button>
+  </header>
+
+  <!-- ===== DIFFICULTY TABS ===== -->
+  <nav class="level-tabs" role="tablist" aria-label="Tingkat kesulitan">
+    <button class="level-tab" data-level="easy" role="tab">Mudah</button>
+    <button class="level-tab active" data-level="medium" role="tab">Sedang</button>
+    <button class="level-tab" data-level="hard" role="tab">Sulit</button>
+    <div class="best-badge">
+      Rekor: <span id="best-score">0</span> pts
+    </div>
+  </nav>
+
+  <!-- ===== MAIN GAME AREA ===== -->
+  <main class="game-area">
+
+    <section class="board-wrap">
+      <div class="board-frame">
+        <div class="board" id="board" aria-label="Papan Sudoku"></div>
+        <div class="board-overlay" id="board-overlay">
+          <div class="overlay-card">
+            <p class="overlay-title" id="overlay-title">Jeda</p>
+            <p class="overlay-sub" id="overlay-sub">Klik lanjutkan untuk main lagi</p>
+            <button class="btn btn-primary" id="overlay-resume">Lanjutkan</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="board-actions">
+        <button class="pill-btn" id="btn-undo">
+          <span class="pill-icon">↶</span><span>Undo</span>
+        </button>
+        <button class="pill-btn" id="btn-erase">
+          <span class="pill-icon">⌫</span><span>Hapus</span>
+        </button>
+        <button class="pill-btn" id="btn-pencil">
+          <span class="pill-icon">✎</span><span>Pensil</span>
+        </button>
+        <button class="pill-btn" id="btn-hint">
+          <span class="pill-icon">💡</span><span>Bantuan</span>
+          <span class="pill-badge" id="hint-count">3</span>
+        </button>
+        <button class="pill-btn" id="btn-pause">
+          <span class="pill-icon">⏸</span><span>Jeda</span>
+        </button>
+      </div>
+    </section>
+
+    <aside class="side-panel">
+      <div class="numpad" id="numpad" aria-label="Papan angka">
+        <button class="num-tile" data-num="1">1</button>
+        <button class="num-tile" data-num="2">2</button>
+        <button class="num-tile" data-num="3">3</button>
+        <button class="num-tile" data-num="4">4</button>
+        <button class="num-tile" data-num="5">5</button>
+        <button class="num-tile" data-num="6">6</button>
+        <button class="num-tile" data-num="7">7</button>
+        <button class="num-tile" data-num="8">8</button>
+        <button class="num-tile" data-num="9">9</button>
+      </div>
+
+      <button class="btn btn-primary btn-block" id="btn-new-game">✨ Papan Baru</button>
+
+      <div class="info-card">
+        <h3>Cara Main</h3>
+        <ul>
+          <li>Pilih kotak, lalu ketuk angka.</li>
+          <li>Setiap angka 1–9 hanya boleh muncul sekali di tiap baris, kolom, dan kotak 3×3.</li>
+          <li>Mode pensil untuk mencatat kemungkinan angka.</li>
+          <li>Isi benar = poin. Runtutan benar = bonus api 🔥</li>
+        </ul>
+      </div>
+    </aside>
+
+  </main>
+</div>
+
+<!-- ===== WIN MODAL ===== -->
+<div class="modal" id="win-modal">
+  <div class="modal-card">
+    <div class="confetti-canvas-wrap">
+      <canvas id="confetti-canvas"></canvas>
+    </div>
+    <p class="modal-eyebrow">Papan Selesai!</p>
+    <h2 id="win-title">Kerja Bagus! 🎉</h2>
+    <div class="modal-stats">
+      <div><span id="win-time">00:00</span><small>Waktu</small></div>
+      <div><span id="win-score">0</span><small>Poin</small></div>
+      <div><span id="win-bonus">0</span><small>Bonus</small></div>
+    </div>
+    <p class="modal-note" id="win-note"></p>
+    <div class="modal-buttons">
+      <button class="btn btn-ghost" id="win-close">Tutup</button>
+      <button class="btn btn-primary" id="win-next">Main Lagi</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== GAME OVER MODAL ===== -->
+<div class="modal" id="over-modal">
+  <div class="modal-card">
+    <p class="modal-eyebrow">Yah…</p>
+    <h2>Kesalahan Sudah 3! 😵</h2>
+    <p class="modal-note">Jangan menyerah, coba papan baru dan raih rekor barumu.</p>
+    <div class="modal-buttons">
+      <button class="btn btn-ghost" id="over-close">Tutup</button>
+      <button class="btn btn-primary" id="over-retry">Papan Baru</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== GENERATING TOAST ===== -->
+<div class="toast" id="gen-toast">Menyusun papan sudoku…</div>
+
+<script src="script.js"></script>
+</body>
+</html>
